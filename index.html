@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MKTG2001 Multiple Choice Quiz</title>
+<style>
+:root {
+  --blue:#0b4ea2;
+  --navy:#072b57;
+  --light:#f4f8ff;
+  --line:#d9e4f5;
+  --text:#172033;
+  --muted:#68758a;
+  --correct:#0f8a4b;
+  --wrong:#c0392b;
+  --warn:#b7791f;
+  --white:#ffffff;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(180deg,#eef5ff 0%,#ffffff 55%);
+  color:var(--text);
+  line-height:1.5;
+}
+.container { max-width:1120px; margin:0 auto; padding:24px; }
+.hero {
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:26px;
+  box-shadow:0 12px 32px rgba(7,43,87,.08);
+}
+.header-row { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+.badge {
+  display:inline-block;
+  background:var(--blue);
+  color:#fff;
+  border-radius:999px;
+  padding:8px 14px;
+  font-weight:700;
+  letter-spacing:.3px;
+}
+h1 { margin:14px 0 6px; font-size:clamp(28px,4vw,44px); color:var(--navy); line-height:1.1; }
+.sub { color:var(--muted); margin:0; font-size:17px; }
+.stats { display:grid; grid-template-columns:repeat(3,minmax(130px,1fr)); gap:12px; margin-top:22px; }
+.stat { background:var(--light); border:1px solid var(--line); border-radius:16px; padding:14px; }
+.stat span { display:block; color:var(--muted); font-size:13px; }
+.stat strong { display:block; font-size:20px; color:var(--navy); margin-top:3px; }
+button {
+  border:0;
+  border-radius:14px;
+  padding:12px 18px;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.18s ease;
+}
+button:hover { transform:translateY(-1px); }
+.primary { background:var(--blue); color:#fff; }
+.secondary { background:#e8f0fc; color:var(--navy); }
+.danger { background:#fff0f0; color:var(--wrong); }
+.controls { display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; }
+.quiz-layout { display:grid; grid-template-columns:280px 1fr; gap:18px; margin-top:18px; }
+.sidebar {
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:16px;
+  height:fit-content;
+  position:sticky;
+  top:14px;
+  box-shadow:0 8px 24px rgba(7,43,87,.06);
+}
+.timer {
+  text-align:center;
+  background:var(--navy);
+  color:#fff;
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:14px;
+}
+.timer .time { font-size:32px; font-weight:800; letter-spacing:1px; }
+.timer small { display:block; opacity:.8; }
+.progress-wrap { margin:12px 0 16px; }
+.progress-top { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:6px; }
+.progress-bar { height:10px; background:#e7edf7; border-radius:999px; overflow:hidden; }
+.progress-fill { height:100%; width:0%; background:var(--blue); transition:.2s ease; }
+.palette { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; max-height:350px; overflow:auto; padding-right:4px; }
+.qjump {
+  background:#f6f9fe;
+  color:var(--navy);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:8px 0;
+  font-size:13px;
+}
+.qjump.answered { background:#e8f7ef; border-color:#bde5cf; color:var(--correct); }
+.qjump.current { outline:3px solid rgba(11,78,162,.22); background:#dcecff; }
+.main-card {
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:24px;
+  box-shadow:0 8px 24px rgba(7,43,87,.06);
+}
+.question-top { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:14px; }
+.qnum { color:var(--blue); font-weight:800; }
+.question { font-size:21px; font-weight:800; color:var(--navy); margin:8px 0 18px; }
+.options { display:grid; gap:12px; }
+.option {
+  display:grid;
+  grid-template-columns:42px 1fr;
+  align-items:center;
+  gap:12px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:13px;
+  cursor:pointer;
+  background:#fff;
+}
+.option:hover { border-color:#93b7e6; background:#f8fbff; }
+.option input { display:none; }
+.letter {
+  width:36px; height:36px;
+  display:grid; place-items:center;
+  border-radius:12px;
+  background:#e8f0fc;
+  color:var(--navy);
+  font-weight:800;
+}
+.option.selected { border-color:var(--blue); background:#edf5ff; }
+.option.selected .letter { background:var(--blue); color:#fff; }
+.review .option.correct { border-color:rgba(15,138,75,.55); background:#eaf8f0; }
+.review .option.wrong { border-color:rgba(192,57,43,.55); background:#fff1f0; }
+.review-note { margin-top:12px; color:var(--muted); font-size:14px; }
+.nav-buttons { display:flex; justify-content:space-between; gap:10px; margin-top:22px; flex-wrap:wrap; }
+.result {
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:24px;
+  margin-top:18px;
+  box-shadow:0 8px 24px rgba(7,43,87,.06);
+}
+.score { font-size:42px; color:var(--navy); font-weight:900; margin:8px 0; }
+.notice { background:#fff8e8; color:#7a520d; border:1px solid #f2d28c; border-radius:14px; padding:12px 14px; margin-top:14px; }
+.qjump.locked {
+  opacity:.45;
+  cursor:not-allowed;
+  background:#eef1f5;
+  color:#8a94a6;
+}
+.qjump.locked:hover { transform:none; }
+.answer-table-wrap {
+  margin-top:16px;
+  overflow-x:auto;
+  border:1px solid var(--line);
+  border-radius:16px;
+}
+.answer-table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:760px;
+  background:#fff;
+}
+.answer-table th,
+.answer-table td {
+  border-bottom:1px solid var(--line);
+  padding:10px 12px;
+  text-align:left;
+  vertical-align:top;
+  font-size:14px;
+}
+.answer-table th {
+  background:var(--light);
+  color:var(--navy);
+}
+.answer-table tr:last-child td { border-bottom:0; }
+.hidden { display:none; }
+.footer-note { margin-top:22px; color:var(--muted); font-size:13px; text-align:center; }
+@media (max-width:850px) {
+  .quiz-layout { grid-template-columns:1fr; }
+  .sidebar { position:static; }
+  .stats { grid-template-columns:1fr; }
+  .palette { grid-template-columns:repeat(8,1fr); max-height:none; }
+}
+@media (max-width:520px) {
+  .container { padding:14px; }
+  .hero,.main-card,.result { padding:18px; }
+  .palette { grid-template-columns:repeat(5,1fr); }
+  .question { font-size:18px; }
+  .option { grid-template-columns:36px 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <section id="startScreen" class="hero">
+    <div class="header-row">
+      <div>
+        <span class="badge">MKTG2001</span>
+        <h1>Multiple Choice Quiz</h1>
+        <p class="sub">Answer all questions. Choose one option for each question. You must answer each question before moving forward.</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Duration</span><strong>1 hour 20 minutes</strong></div>
+      <div class="stat"><span>Total Questions</span><strong>131 MCQs</strong></div>
+      <div class="stat"><span>Question Type</span><strong>A, B, C, D</strong></div>
+    </div>
+    <div class="notice">When you press Start Quiz, the timer begins. Your answers are saved in this browser while the page stays open.</div>
+    <div class="controls">
+      <button class="primary" onclick="startQuiz()">Start Quiz</button>
+    </div>
+  </section>
+
+  <section id="quizScreen" class="hidden">
+    <div class="quiz-layout">
+      <aside class="sidebar">
+        <div class="timer">
+          <small>Time Remaining</small>
+          <div id="timer" class="time">80:00</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-top"><span id="answeredCount">0 answered</span><span id="progressPercent">0%</span></div>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+        <div id="palette" class="palette"></div>
+        <div class="controls">
+          <button class="secondary" onclick="showUnanswered()">Find Unanswered</button>
+          <button class="danger" onclick="confirmSubmit()">Submit Quiz</button>
+        </div>
+      </aside>
+      <main class="main-card" id="questionCard"></main>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="result hidden"></section>
+  <p class="footer-note">No Limits Tutorial Service</p>
+</div>
+
+<script>
+const questions = [{"number": 1, "question": "Which of the following is NOT a major step in designing a customer-driven marketing strategy?", "options": {"A": "Market segmentation", "B": "Positioning", "C": "Product manufacturing", "D": "Targeting"}, "answer": "C"}, {"number": 2, "question": "Market segmentation involves dividing a market into smaller segments with distinct:", "options": {"A": "Financial histories", "B": "Needs, characteristics, or behaviors", "C": "Employee backgrounds", "D": "Legal structures"}, "answer": "B"}, {"number": 3, "question": "Dividing a market into units such as nations, regions, or neighborhoods is called:", "options": {"A": "Demographic segmentation", "B": "Psychographic segmentation", "C": "Geographic segmentation", "D": "Behavioral segmentation"}, "answer": "C"}, {"number": 4, "question": "Demographic segmentation is based on variables such as:", "options": {"A": "Social class", "B": "Lifestyle", "C": "Age, gender, and income", "D": "Personality"}, "answer": "C"}, {"number": 5, "question": "Targeting people with a \"healthy eating lifestyle\" is an example of:", "options": {"A": "Demographic segmentation", "B": "Psychographic segmentation", "C": "Geographic segmentation", "D": "Occasion segmentation"}, "answer": "B"}, {"number": 6, "question": "Behavioral segmentation divides a market based on:", "options": {"A": "Consumer knowledge and attitudes", "B": "Physical location", "C": "Family life cycle", "D": "Occupational status"}, "answer": "A"}, {"number": 7, "question": "What type of segmentation is used when a company targets consumers based on \"benefits sought\"?", "options": {"A": "Psychographic", "B": "Demographic", "C": "Behavioral", "D": "Geographic"}, "answer": "C"}, {"number": 8, "question": "Intermarket segmentation involves forming segments of consumers who have similar needs even though they are:", "options": {"A": "In the same neighborhood", "B": "Located in different countries", "C": "Working for the same company", "D": "In the same age bracket"}, "answer": "B"}, {"number": 9, "question": "To be useful, market segments must be:", "options": {"A": "Large and unorganized", "B": "Measurable, accessible, and substantial", "C": "Secret and hard to reach", "D": "Temporary and fluctuating"}, "answer": "B"}, {"number": 10, "question": "A \"value proposition\" is defined as:", "options": {"A": "The lowest price a company can offer", "B": "The full mix of benefits upon which a brand is positioned", "C": "A legal document defining product safety", "D": "The cost of manufacturing a product"}, "answer": "B"}, {"number": 11, "question": "A product is anything that can be offered for attention, acquisition, use, or consumption that might:", "options": {"A": "Increase stock prices", "B": "Satisfy a need or want", "C": "Replace an employee", "D": "Be legally protected"}, "answer": "B"}, {"number": 12, "question": "Services are characterized as being:", "options": {"A": "Tangible and durable", "B": "Intangible and not resulting in ownership", "C": "Physical objects found in stores", "D": "Always free to the consumer"}, "answer": "B"}, {"number": 13, "question": "Which level of product is associated with the core customer value?", "options": {"A": "Augmented product", "B": "Actual product", "C": "Core benefit", "D": "Peripheral product"}, "answer": "C"}, {"number": 14, "question": "Convenience products are typically bought:", "options": {"A": "Frequently and with minimum comparison", "B": "Less frequently with much planning", "C": "Only once in a lifetime", "D": "Based on strong brand preference only"}, "answer": "A"}, {"number": 15, "question": "Examples of shopping products include:", "options": {"A": "Candy and newspapers", "B": "Life insurance", "C": "Furniture and appliances", "D": "Rolex watches"}, "answer": "C"}, {"number": 16, "question": "Specialty products are those for which a consumer is willing to:", "options": {"A": "Buy the cheapest option", "B": "Make a special purchase effort", "C": "Avoid buying altogether", "D": "Buy at a convenience store"}, "answer": "B"}, {"number": 17, "question": "Unsought products are those that the consumer:", "options": {"A": "Regularly searches for online", "B": "Does not know about or normally think of buying", "C": "Considers luxury items", "D": "Buys every day"}, "answer": "B"}, {"number": 18, "question": "Industrial products are purchased for:", "options": {"A": "Final personal consumption", "B": "Further processing or use in a business", "C": "Resale to friends and family", "D": "Gift-giving purposes"}, "answer": "B"}, {"number": 19, "question": "Capital items are industrial products that:", "options": {"A": "Are used up immediately", "B": "Aid in the buyer’s production or operations", "C": "Are raw materials like wheat", "D": "Are small office supplies like pens"}, "answer": "B"}, {"number": 20, "question": "Brand equity is the differential effect that knowing the brand name has on:", "options": {"A": "Customer response to the product and its marketing", "B": "The cost of raw materials", "C": "The speed of the assembly line", "D": "The number of employees a firm has"}, "answer": "A"}, {"number": 21, "question": "Acquisition involves obtaining a new product by:", "options": {"A": "Developing it in a lab", "B": "Buying a whole company or a patent", "C": "Crowdsourcing ideas", "D": "Reducing prices"}, "answer": "B"}, {"number": 22, "question": "The systematic search for new product ideas is called:", "options": {"A": "Idea screening", "B": "Idea generation", "C": "Concept testing", "D": "Business analysis"}, "answer": "B"}, {"number": 23, "question": "Crowdsourcing involves inviting who into the innovation process?", "options": {"A": "Only top-level executives", "B": "Broad communities like customers and researchers", "C": "Only the firm's competitors", "D": "Government regulators"}, "answer": "B"}, {"number": 24, "question": "The R-W-W screening framework stands for:", "options": {"A": "Ready, Willing, Worthy", "B": "Real, Win, Worth doing", "C": "Rapid, Wide, Wise", "D": "Research, Work, Wealth"}, "answer": "B"}, {"number": 25, "question": "A product concept is a detailed version of a product idea stated in:", "options": {"A": "Financial terms", "B": "Meaningful consumer terms", "C": "Scientific formulas", "D": "Legal jargon"}, "answer": "B"}, {"number": 26, "question": "Concept testing involves testing new product concepts with:", "options": {"A": "The CEO only", "B": "Groups of target consumers", "C": "Suppliers", "D": "The general public through mass media"}, "answer": "B"}, {"number": 27, "question": "Business analysis involves a review of:", "options": {"A": "The product's physical design", "B": "Sales, costs, and profit projections", "C": "Employee satisfaction", "D": "Social media followers"}, "answer": "B"}, {"number": 28, "question": "In the Product Life Cycle (PLC), which stage is characterized by rapid market acceptance and increasing profits?", "options": {"A": "Introduction", "B": "Growth", "C": "Maturity", "D": "Decline"}, "answer": "B"}, {"number": 29, "question": "The maturity stage of the PLC typically sees:", "options": {"A": "No competition", "B": "Slowdown in sales growth", "C": "The highest possible prices", "D": "Negative profits"}, "answer": "B"}, {"number": 30, "question": "Which stage of the PLC is most associated with heavy promotion to inform consumers?", "options": {"A": "Introduction", "B": "Maturity", "C": "Decline", "D": "Product Development"}, "answer": "A"}, {"number": 31, "question": "Price is defined as the amount of money charged or the sum of all values that:", "options": {"A": "A company loses during a sale", "B": "Customers exchange for benefits of having or using a product", "C": "Is printed on a tax return", "D": "A competitor charges for a similar item"}, "answer": "B"}, {"number": 32, "question": "Customer value-based pricing uses what as the key to pricing?", "options": {"A": "Seller's costs", "B": "Buyers’ perceptions of value", "C": "Manufacturing time", "D": "Government regulations"}, "answer": "B"}, {"number": 33, "question": "Cost-based pricing is considered:", "options": {"A": "Customer driven", "B": "Product driven", "C": "Value driven", "D": "Market driven"}, "answer": "B"}, {"number": 34, "question": "Good-value pricing offers the right combination of:", "options": {"A": "High price and low quality", "B": "Quality and good service at a fair price", "C": "Luxury features at the highest possible price", "D": "Generic features with no service"}, "answer": "B"}, {"number": 35, "question": "Everyday low pricing (EDLP) involves:", "options": {"A": "Frequent temporary price discounts", "B": "A constant low price with few discounts", "C": "Raising prices every day", "D": "Charging different prices to different people"}, "answer": "B"}, {"number": 36, "question": "High-low pricing involves charging higher prices on an everyday basis but:", "options": {"A": "Never offering sales", "B": "Running frequent promotions to lower prices temporarily", "C": "Lowering quality over time", "D": "Only selling to high-income segments"}, "answer": "B"}, {"number": 37, "question": "Value-added pricing focuses on:", "options": {"A": "Cutting services to lower prices", "B": "Attaching value-added features to differentiate and support higher prices", "C": "Matching the lowest competitor price exactly", "D": "Ignoring customer needs"}, "answer": "B"}, {"number": 38, "question": "Price elasticity measures:", "options": {"A": "The cost of production", "B": "The sensitivity of demand to changes in price", "C": "The length of the supply chain", "D": "The number of competitors in a market"}, "answer": "B"}, {"number": 39, "question": "Inelastic demand means that demand:", "options": {"A": "Changes greatly with a small price change", "B": "Hardly changes with a small price change", "C": "Drops to zero if the price increases", "D": "Is only affected by advertising"}, "answer": "B"}, {"number": 40, "question": "Under pure competition, the market consists of:", "options": {"A": "One single seller", "B": "Many buyers and sellers trading in a uniform commodity", "C": "A few large sellers", "D": "Only government-run businesses"}, "answer": "B"}, {"number": 41, "question": "Market-skimming pricing sets:", "options": {"A": "Low initial prices", "B": "High initial prices to \"skim\" revenue layers", "C": "Prices based only on cost", "D": "Prices that never change"}, "answer": "B"}, {"number": 42, "question": "Market-penetration pricing is used to:", "options": {"A": "Attract a large number of buyers and a large market share quickly", "B": "Target only the elite luxury segment", "C": "Maximize short-term profit per unit", "D": "Avoid any competition"}, "answer": "A"}, {"number": 43, "question": "Product line pricing takes into account:", "options": {"A": "Only the cost of the most expensive item", "B": "Cost differences between products and customer evaluations of features", "C": "The price of products in other industries", "D": "Only the company's internal tax rates"}, "answer": "B"}, {"number": 44, "question": "Optional-product pricing involves pricing:", "options": {"A": "Products that must be used with the main product", "B": "Accessory products along with the main product", "C": "Products the company hasn't made yet", "D": "Only the core product"}, "answer": "B"}, {"number": 45, "question": "Captive-product pricing applies to products that:", "options": {"A": "Are sold at a discount", "B": "Must be used along with the main product", "C": "Are only available in certain countries", "D": "Are luxury items"}, "answer": "B"}, {"number": 46, "question": "Product bundle pricing combines several products at:", "options": {"A": "An increased price", "B": "A reduced price", "C": "The exact sum of individual prices", "D": "No cost to the consumer"}, "answer": "B"}, {"number": 47, "question": "Psychological pricing adjusts prices for:", "options": {"A": "Geographical distance", "B": "Psychological effect", "C": "Bulk purchases", "D": "Seasonal changes"}, "answer": "B"}, {"number": 48, "question": "Dynamic pricing involves:", "options": {"A": "Keeping prices the same for a decade", "B": "Continually adjusting prices to meet needs of individual customers", "C": "Prices set by the government", "D": "Using only one price for all products"}, "answer": "B"}, {"number": 49, "question": "Price fixing is illegal and occurs when:", "options": {"A": "A company lowers its own prices", "B": "Sellers talk to competitors to set prices", "C": "A customer negotiates a deal", "D": "A store has a clearance sale"}, "answer": "B"}, {"number": 50, "question": "Predatory pricing is the practice of:", "options": {"A": "Charging very high prices", "B": "Selling below cost with the intent of punishing a competitor", "C": "Giving products away for free to charity", "D": "Increasing prices during a holiday"}, "answer": "B"}, {"number": 51, "question": "Upstream partners in a supply chain provide:", "options": {"A": "Marketing and distribution to final customers", "B": "Raw materials, components, and expertise", "C": "Retail shelf space", "D": "Customer support services"}, "answer": "B"}, {"number": 52, "question": "Downstream partners include:", "options": {"A": "Raw material suppliers", "B": "Wholesalers and retailers", "C": "Research and development labs", "D": "Manufacturing plants"}, "answer": "B"}, {"number": 53, "question": "A value delivery network is composed of:", "options": {"A": "Only the company's internal staff", "B": "The company, suppliers, distributors, and customers", "C": "Just the shipping companies", "D": "Only the competitors"}, "answer": "B"}, {"number": 54, "question": "A marketing channel is a set of interdependent organizations that help:", "options": {"A": "Design the product's logo", "B": "Make a product or service available for use", "C": "Manage the company's payroll", "D": "Hire new factory workers"}, "answer": "B"}, {"number": 55, "question": "Channel members add value by bridging major gaps in:", "options": {"A": "Time, place, and possession", "B": "Employee skills and management", "C": "Legal knowledge and tax filing", "D": "Financial auditing"}, "answer": "A"}, {"number": 56, "question": "A direct marketing channel has:", "options": {"A": "One intermediary", "B": "Many intermediaries", "C": "No intermediary levels", "D": "Only wholesalers"}, "answer": "C"}, {"number": 57, "question": "An indirect marketing channel contains:", "options": {"A": "Only the producer and consumer", "B": "One or more intermediary levels", "C": "No retailers", "D": "Only digital platforms"}, "answer": "B"}, {"number": 58, "question": "Channel level refers to:", "options": {"A": "The height of a retail shelf", "B": "A layer of intermediaries performing work", "C": "The price level of the product", "D": "The number of employees in a store"}, "answer": "B"}, {"number": 59, "question": "Marketing logistics involves:", "options": {"A": "Hiring new salespeople", "B": "Planning and controlling the physical flow of goods", "C": "Designing a new brand logo", "D": "Writing a press release"}, "answer": "B"}, {"number": 60, "question": "The goal of marketing logistics is to provide a targeted level of service at:", "options": {"A": "The highest cost", "B": "The least cost", "C": "No cost to the company", "D": "A fixed price set by the government"}, "answer": "B"}, {"number": 61, "question": "Which pricing strategy would most likely be used for a unique, high-quality patent-protected electronic device?", "options": {"A": "Market-penetration pricing", "B": "Market-skimming pricing", "C": "Good-value pricing", "D": "By-product pricing"}, "answer": "B"}, {"number": 62, "question": "If a company like Netflix switches from DVDs-by-mail to streaming, it is an example of:", "options": {"A": "Disintermediation", "B": "Distribution innovation", "C": "Idea screening", "D": "Price fixing"}, "answer": "A"}, {"number": 63, "question": "A company that sells high-end luxury cars would most likely use which distribution strategy?", "options": {"A": "Intensive distribution", "B": "Selective distribution", "C": "Exclusive distribution", "D": "Direct-to-consumer only"}, "answer": "C"}, {"number": 64, "question": "The \"Wings. Beer. Sports.\" experience at Buffalo Wild Wings is an example of:", "options": {"A": "Creating customer experiences", "B": "Industrial marketing", "C": "Cost-based pricing", "D": "Indirect distribution"}, "answer": "A"}, {"number": 65, "question": "Which segmentation variable is used when a company targets based on \"social class\"?", "options": {"A": "Geographic", "B": "Demographic", "C": "Psychographic", "D": "Behavioral"}, "answer": "C"}, {"number": 66, "question": "What is the first step in the new product development process?", "options": {"A": "Concept testing", "B": "Idea generation", "C": "Business analysis", "D": "Commercialization"}, "answer": "B"}, {"number": 67, "question": "Nintendo making profit on games rather than the Switch console is an example of:", "options": {"A": "Product line pricing", "B": "Optional-product pricing", "C": "Captive-product pricing", "D": "By-product pricing"}, "answer": "C"}, {"number": 68, "question": "Which stage of the PLC requires the most heavy investment in R&D and product development?", "options": {"A": "Growth", "B": "Maturity", "C": "Introduction", "D": "Product Development (Stage 0)"}, "answer": "D"}, {"number": 69, "question": "A \"demand chain\" view of the supply chain suggests planning starts with:", "options": {"A": "Raw materials", "B": "Factory capacity", "C": "Needs of the target customer", "D": "The shipping schedule"}, "answer": "C"}, {"number": 70, "question": "Which of the following is an example of an unsought product?", "options": {"A": "A new smartphone", "B": "Life insurance", "C": "A designer handbag", "D": "Fresh milk"}, "answer": "B"}, {"number": 71, "question": "A positioning statement should summarize:", "options": {"A": "The company's annual budget", "B": "Brand positioning for a specific target segment", "C": "The history of the company's founders", "D": "The list of all product prices"}, "answer": "B"}, {"number": 72, "question": "Which strategy is most appropriate for a price-sensitive market?", "options": {"A": "Market-skimming", "B": "Market-penetration", "C": "Optional-product", "D": "Skimming"}, "answer": "B"}, {"number": 73, "question": "Segmenting by \"occasions\" is part of which segmentation base?", "options": {"A": "Demographic", "B": "Psychographic", "C": "Behavioral", "D": "Geographic"}, "answer": "C"}, {"number": 74, "question": "What type of pricing involves adjusting prices to allow for differences in customers or locations?", "options": {"A": "Discount pricing", "B": "Segmented pricing", "C": "Psychological pricing", "D": "Promotional pricing"}, "answer": "B"}, {"number": 75, "question": "The \"R\" in the R-W-W framework asks:", "options": {"A": "Is it Rapid?", "B": "Is it Real?", "C": "Is it Reliable?", "D": "Is it Recent?"}, "answer": "B"}, {"number": 76, "question": "Which of the following is a \"downstream\" partner?", "options": {"A": "Component manufacturer", "B": "Wholesaler", "C": "Raw material supplier", "D": "Finance provider"}, "answer": "B"}, {"number": 77, "question": "Which pricing strategy sets a low price to \"keep competition out\"?", "options": {"A": "Market-skimming", "B": "Market-penetration", "C": "Premium pricing", "D": "Prestige pricing"}, "answer": "B"}, {"number": 78, "question": "The \"sum of all the values that customers exchange for the benefits\" is:", "options": {"A": "Cost", "B": "Price", "C": "Profit", "D": "Revenue"}, "answer": "B"}, {"number": 79, "question": "Targeting \"Soccer and SUVs\" households is an example of:", "options": {"A": "Simple demographic segmentation", "B": "Multiple segmentation (lifestyle/affluence)", "C": "Geographic segmentation", "D": "Industrial segmentation"}, "answer": "B"}, {"number": 80, "question": "\"By-product pricing\" is used to:", "options": {"A": "Make the main product's price more competitive", "B": "Increase the cost of waste disposal", "C": "Target luxury buyers", "D": "Avoid using intermediaries"}, "answer": "A"}, {"number": 81, "question": "Which distribution strategy uses \"widespread distribution\" and \"convenient locations\"?", "options": {"A": "Selective", "B": "Exclusive", "C": "Intensive (Convenience products)", "D": "Direct"}, "answer": "C"}, {"number": 82, "question": "\"Product development\" in the PLC involves converting a concept into a:", "options": {"A": "Marketing plan", "B": "Physical product", "C": "Financial spreadsheet", "D": "Logo"}, "answer": "B"}, {"number": 83, "question": "A company that charges higher prices on an everyday basis but runs frequent promotions is using:", "options": {"A": "EDLP", "B": "High-low pricing", "C": "Cost-plus pricing", "D": "Value-added pricing"}, "answer": "B"}, {"number": 84, "question": "Information, promotion, and contact are functions performed by:", "options": {"A": "Only manufacturers", "B": "Channel members", "C": "Only final consumers", "D": "Government agencies"}, "answer": "B"}, {"number": 85, "question": "\"Intrapreneurial programs\" are an internal source for:", "options": {"A": "Recruiting factory workers", "B": "New product ideas", "C": "Finding raw materials", "D": "Legal advice"}, "answer": "B"}, {"number": 86, "question": "\"Price confusion\" can result when firms use pricing methods that make it difficult for consumers to:", "options": {"A": "Find the store", "B": "Understand what price they are really paying", "C": "Use the product", "D": "Pay with a credit card"}, "answer": "B"}, {"number": 87, "question": "The Robinson-Patman Act was designed to prevent:", "options": {"A": "High prices", "B": "Unfair price discrimination", "C": "New products from entering the market", "D": "Advertising on TV"}, "answer": "B"}, {"number": 88, "question": "\"Psychological pricing\" often uses prices like $19.99 instead of $20.00 to suggest:", "options": {"A": "High quality", "B": "A bargain or lower price", "C": "Geographic distance", "D": "Seasonal availability"}, "answer": "B"}, {"number": 89, "question": "The goal of \"integrated logistics management\" is to:", "options": {"A": "Increase distribution costs", "B": "Harmonize all of the company's logistics decisions", "C": "Eliminate all shipping companies", "D": "Reduce the number of products sold"}, "answer": "B"}, {"number": 90, "question": "\"Market-skimming\" requires that product quality and image:", "options": {"A": "Be low to save money", "B": "Support the high price", "C": "Not be important to the buyer", "D": "Be identical to competitors"}, "answer": "B"}, {"number": 91, "question": "\"Shopping products\" are purchased:", "options": {"A": "Every day", "B": "Less frequently than convenience products", "C": "Only once per year", "D": "With no planning"}, "answer": "B"}, {"number": 92, "question": "A \"brand\" is a name, term, sign, symbol, or design that:", "options": {"A": "Identifies the maker and differentiates it from competitors", "B": "Increases the weight of the product", "C": "Is only used for luxury goods", "D": "Is always registered as a patent"}, "answer": "A"}, {"number": 93, "question": "\"Demographic segmentation\" includes variables like:", "options": {"A": "Personality traits", "B": "Ethnicity and religion", "C": "Preferred vacation spots", "D": "Attitude toward technology"}, "answer": "B"}, {"number": 94, "question": "\"Value-added pricing\" is often a way to avoid:", "options": {"A": "Selling the product", "B": "Competing on price alone", "C": "Using a brand name", "D": "Paying taxes"}, "answer": "B"}, {"number": 95, "question": "The \"Introduction\" stage of the PLC usually has:", "options": {"A": "High profits", "B": "Slow sales growth", "C": "No promotion", "D": "Many competitors"}, "answer": "B"}, {"number": 96, "question": "\"Supply chain management\" involves managing flows of:", "options": {"A": "Only physical products", "B": "Information and products among all partners", "C": "Only money", "D": "Only internal employees"}, "answer": "B"}, {"number": 97, "question": "\"Marketing strategy development\" involves designing an initial strategy based on the:", "options": {"A": "Financial audit", "B": "Product concept", "C": "Employee feedback", "D": "Competitor's logo"}, "answer": "B"}, {"number": 98, "question": "\"Segmented pricing\" might involve charging different prices for:", "options": {"A": "The same product in different locations (e.g., theater vs. store)", "B": "Different products altogether", "C": "Products made in the same year", "D": "Only products sold online"}, "answer": "A"}, {"number": 99, "question": "\"Market segmentation\" is the process of:", "options": {"A": "Combining all consumers into one group", "B": "Dividing a market into smaller, distinct groups", "C": "Eliminating competition", "D": "Setting the final retail price"}, "answer": "B"}, {"number": 100, "question": "Customer value-based pricing\" starts with:", "options": {"A": "Analyzing company costs", "B": "Assessing customer needs and value perceptions", "C": "Setting a price based on profit goals", "D": "Designing the product first"}, "answer": "B"}, {"number": 101, "question": "When Jetour markets cars by emphasizing the specific monthly payment amount rather than the total price, they are using which strategy?", "options": {"A": "Market-skimming pricing", "B": "Payment-based pricing (Affordability marketing)", "C": "Product-line pricing", "D": "Psychological discounting"}, "answer": ""}, {"number": 102, "question": "A \"USD 2000 contribution for Xmas events\" from a business to a community is an example of:", "options": {"A": "Direct marketing", "B": "Corporate Social Responsibility (CSR)", "C": "Sales promotion", "D": "Product placement"}, "answer": "B"}, {"number": 103, "question": "In a SWOT analysis, a \"USD 1000 contribution during election time\" could be categorized under \"Political Factors\" in which framework?", "options": {"A": "PESTLE Analysis", "B": "BCG Matrix", "C": "4 Ps", "D": "Product Life Cycle"}, "answer": "A"}, {"number": 104, "question": "If Gen Z caused a 400-billion-dollar shift in the alcohol market due to changing tastes, this is an example of which macro-environmental force?", "options": {"A": "Technological", "B": "Economic", "C": "Demographic/Social", "D": "Legal"}, "answer": "C"}, {"number": 105, "question": "Voss Water selling for USD 15 is an example of what type of pricing strategy?", "options": {"A": "Economy pricing", "B": "Penetration pricing", "C": "Premium (Prestige) pricing", "D": "Cost-plus pricing"}, "answer": "C"}, {"number": 106, "question": "If Jetour is owned by a competitor in a different Caribbean island, this represents a conflict in which part of the marketing system?", "options": {"A": "Internal supply chain", "B": "Distribution channel / Competitive landscape", "C": "Consumer perception", "D": "Product development"}, "answer": "B"}, {"number": 107, "question": "\"Links Water\" competing against \"Voss Water\" at a lower price point is an example of:", "options": {"A": "Vertical integration", "B": "Market positioning", "C": "Brand licensing", "D": "Product bundling"}, "answer": "B"}, {"number": 108, "question": "The massive shift in the alcohol market caused by Gen Z highlights the importance of monitoring which consumer behavior aspect?", "options": {"A": "Perceived risk", "B": "Generational shifts and trends", "C": "Cognitive dissonance", "D": "Selective distortion"}, "answer": "B"}, {"number": 109, "question": "When a car brand like Jetour simplifies the \"Total Cost of Ownership\" into monthly payments, they are trying to reduce the buyer's:", "options": {"A": "Brand loyalty", "B": "Information search", "C": "Perceived financial barrier/Price sensitivity", "D": "Cognitive dissonance"}, "answer": "C"}, {"number": 110, "question": "A USD 2000 donation to a Christmas event is most likely aimed at improving a company's:", "options": {"A": "Short-term sales", "B": "Brand image and community relations", "C": "Manufacturing efficiency", "D": "Product quality"}, "answer": "B"}, {"number": 111, "question": "The 400-billion-dollar impact by Gen Z in the alcohol industry suggests that companies in this sector are currently in which stage of the PLC?", "options": {"A": "Introduction", "B": "Growth", "C": "Maturity (undergoing disruption)", "D": "Development"}, "answer": "C"}, {"number": 112, "question": "Selling Voss Water at USD 15 focuses on which of the 4 Ps primarily?", "options": {"A": "Place", "B": "Promotion", "C": "Price", "D": "Product"}, "answer": "C"}, {"number": 113, "question": "Political contributions during election time (like a USD 1000 donation) are often part of a company's attempt to manage its:", "options": {"A": "Microenvironment", "B": "Macroenvironment (Publics)", "C": "Internal culture", "D": "Technical specifications"}, "answer": "B"}, {"number": 114, "question": "If a consumer chooses \"Links Water\" over \"Voss Water\" specifically because of the price difference, the consumer is showing high:", "options": {"A": "Brand equity", "B": "Price sensitivity", "C": "Cognitive dissonance", "D": "Habitual buying behavior"}, "answer": "B"}, {"number": 115, "question": "Jetour being owned by a competitor in another territory is an example of:", "options": {"A": "Market development", "B": "Cross-border competition/Ownership complexity", "C": "Product extension", "D": "Diversification"}, "answer": "B"}, {"number": 116, "question": "When a generation (Gen Z) shifts away from a traditional market like alcohol, it forces companies to engage in:", "options": {"A": "Product repositioning or New Product Development (NPD)", "B": "Price fixing", "C": "Inventory hoarding", "D": "Market skimming"}, "answer": "A"}, {"number": 117, "question": "Xmas events\" and \"Election time\" contributions are examples of marketing activities that are:", "options": {"A": "Constant", "B": "Seasonal or Event-driven", "C": "Illegal", "D": "Product-focused"}, "answer": "B"}, {"number": 118, "question": "Voss Water's high price point suggests that its target market is defined by:", "options": {"A": "Low-income earners", "B": "High-income earners (Luxury segment)", "C": "Mass market", "D": "Bargain hunters"}, "answer": "B"}, {"number": 119, "question": "Providing \"Easy Offers\" like monthly payment amounts is a tactic used to shorten which stage of the buyer decision process?", "options": {"A": "Need recognition", "B": "Information search", "C": "Purchase decision", "D": "Evaluation of alternatives"}, "answer": "C"}, {"number": 120, "question": "The emergence of Jetour and other brands in the Caribbean market is an example of:", "options": {"A": "Market exit", "B": "Market penetration by new entrants", "C": "Monopoly formation", "D": "Decline in consumer interest"}, "answer": "B"}, {"number": 121, "question": "A car manufacturer like Jetour already offers a mid-sized SUV and a luxury SUV. They notice a \"gap\" in their lineup for a sporty, off-road version at a similar price point to their current models. They launch the new model to prevent competitors from entering that space. What is this called?", "options": {"A": "Product Line Stretching", "B": "Product Line Filling", "C": "Product Line Cannibalization", "D": "Market Development"}, "answer": "B"}, {"number": 122, "question": "A famous high-end water brand like Voss decides to use its well-known name to launch a completely new category of products, such as \"Voss Luxury Skincare\" (lotions and face mists). This is an example of:", "options": {"A": "Line Extension", "B": "Brand Extension", "C": "Co-branding", "D": "Ingredient Branding"}, "answer": "B"}, {"number": 123, "question": "Heineken 0.0 is a non-alcoholic beer marketed to people who want the taste of beer without the alcohol. This move into the \"non-alcoholic\" category using the same brand name is a:", "options": {"A": "Line Extension", "B": "Brand Extension", "C": "Co-branding", "D": "Ingredient Branding"}, "answer": "A"}, {"number": 124, "question": "Legend Beer\" is often sold at major Jamaican festivals like the \"Jamaica Food & Drink Festival.\" When a brand focuses on being available at specific high-profile events, they are focusing on which of the 4 Ps?", "options": {"A": "Product", "B": "Price", "C": "Place (Distribution)", "D": "Packaging"}, "answer": "C"}, {"number": 125, "question": "Heineken 0.0 is often marketed with the slogan \"Now You Can,\" showing people drinking it at the gym or in the office. This is a strategy to change the product's:", "options": {"A": "Physical Ingredients", "B": "Positioning (Usage Occasion)", "C": "Manufacturing Cost", "D": "Legal Category"}, "answer": "B"}, {"number": 126, "question": "Worthy Park prides itself on being a \"Single Estate\" distillery (growing its own cane). This unique feature that competitors cannot easily copy is called a:", "options": {"A": "Competitive Advantage", "B": "Product Line Fill", "C": "Loss Leader", "D": "Market Segment"}, "answer": "A"}, {"number": 127, "question": "Heineken 0.0 targets \"Mindful Drinkers\" and \"Gen Z\" consumers who are drinking less alcohol. Dividing the market based on these lifestyle choices is:", "options": {"A": "Geographic Segmentation", "B": "Demographic Segmentation", "C": "Psychographic Segmentation", "D": "Occasion Segmentation"}, "answer": "C"}, {"number": 128, "question": "Worthy Park’s decision to keep its rum \"Additive Free\" and \"100% Pot Still\" to appeal to \"Rum Purists\" is a form of:", "options": {"A": "Mass Marketing", "B": "Niche Marketing", "C": "Undifferentiated Marketing", "D": "Geographic Marketing"}, "answer": "B"}, {"number": 129, "question": "When Legend Beer offers a \"Festival Special\" where you get 3 beers for a discounted price, they are using:", "options": {"A": "Optional-product pricing", "B": "Product bundle pricing", "C": "Captive-product pricing", "D": "By-product pricing"}, "answer": "B"}, {"number": 130, "question": "Heineken 0.0\" and \"Heineken Original\" are two different items sold by the same company. Together, along with any other variations, they make up Heineken’s:", "options": {"A": "Product Mix Width", "B": "Product Line Depth", "C": "Product Life Cycle", "D": "Market Share"}, "answer": "B"}, {"number": 131, "question": "A traditional soda brand in Jamaica notices that sales have been consistently dropping over the last three years as younger consumers (Gen Z) switch to healthier options like Heineken 0.0 and premium water. The company has stopped all major advertising and is considering whether to maintain, harvest, or drop the product. Which stage of the Product Life Cycle (PLC) is this soda brand currently in?", "options": {"A": "Growth", "B": "Introduction", "C": "Maturity", "D": "Decline"}, "answer": "D"}];
+const totalSeconds = 80 * 60;
+let currentIndex = 0;
+let answers = Array(questions.length).fill(null);
+let remaining = totalSeconds;
+let timerInterval = null;
+let submitted = false;
+
+function startQuiz() {
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  buildPalette();
+  renderQuestion();
+  updateProgress();
+  timerInterval = setInterval(tick, 1000);
+}
+
+function tick() {
+  if (submitted) return;
+  remaining--;
+  if (remaining <= 0) {
+    remaining = 0;
+    updateTimer();
+    submitQuiz(true);
+    return;
+  }
+  updateTimer();
+}
+
+function updateTimer() {
+  const minutes = Math.floor(remaining / 60);
+  const seconds = remaining % 60;
+  document.getElementById('timer').textContent = String(minutes).padStart(2,'0') + ':' + String(seconds).padStart(2,'0');
+}
+
+function buildPalette() {
+  const palette = document.getElementById('palette');
+  palette.innerHTML = '';
+  questions.forEach((q, index) => {
+    const btn = document.createElement('button');
+    btn.className = 'qjump';
+    btn.textContent = q.number;
+    btn.onclick = () => jumpToQuestion(index);
+    palette.appendChild(btn);
+  });
+}
+
+function canAccessQuestion(index) {
+  if (submitted) return true;
+  if (index <= currentIndex) return true;
+  for (let i = 0; i < index; i++) {
+    if (!answers[i]) return false;
+  }
+  return true;
+}
+
+function jumpToQuestion(index) {
+  if (!canAccessQuestion(index)) {
+    alert('Please answer the current question before moving forward.');
+    return;
+  }
+  currentIndex = index;
+  renderQuestion();
+}
+
+function renderQuestion(reviewMode=false) {
+  const q = questions[currentIndex];
+  const selected = answers[currentIndex];
+  const card = document.getElementById('questionCard');
+  card.className = reviewMode ? 'main-card review' : 'main-card';
+  const optionHtml = ['A','B','C','D'].map(letter => {
+    let cls = 'option';
+    if (selected === letter) cls += ' selected';
+    if (reviewMode && q.answer === letter) cls += ' correct';
+    if (reviewMode && selected === letter && selected !== q.answer) cls += ' wrong';
+    const clickAction = reviewMode ? '' : `onclick="selectAnswer('${letter}')"`;
+    return `<label class="${cls}" ${clickAction}><input type="radio" name="q${q.number}" ${selected===letter?'checked':''}><span class="letter">${letter}</span><span>${escapeHtml(q.options[letter])}</span></label>`;
+  }).join('');
+  const note = reviewMode ? `<div class="review-note">Correct answer: <strong>${q.answer}. ${escapeHtml(q.options[q.answer])}</strong></div>` : '';
+  card.innerHTML = `
+    <div class="question-top"><span class="qnum">Question ${q.number} of ${questions.length}</span><span>${answers[currentIndex] ? 'Answered' : 'Not answered'}</span></div>
+    <div class="question">${escapeHtml(q.question)}</div>
+    <div class="options">${optionHtml}</div>
+    ${note}
+    <div class="nav-buttons">
+      <button class="secondary" onclick="prevQuestion()" ${currentIndex===0?'disabled':''}>Previous</button>
+      <div>
+        <button class="secondary" onclick="clearAnswer()">Clear Answer</button>
+        <button class="primary" onclick="nextQuestion()">${currentIndex===questions.length-1?'Finish':'Next'}</button>
+      </div>
+    </div>`;
+  updatePalette();
+}
+
+function selectAnswer(letter) {
+  answers[currentIndex] = letter;
+  renderQuestion();
+  updateProgress();
+}
+
+function clearAnswer() {
+  if (submitted) return;
+  answers[currentIndex] = null;
+  renderQuestion();
+  updateProgress();
+}
+
+function prevQuestion() {
+  if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+}
+
+function nextQuestion() {
+  if (!answers[currentIndex]) {
+    alert('Please select an answer before moving to the next question.');
+    return;
+  }
+  if (currentIndex < questions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    confirmSubmit();
+  }
+}
+
+function updatePalette() {
+  document.querySelectorAll('.qjump').forEach((btn, index) => {
+    btn.classList.toggle('answered', !!answers[index]);
+    btn.classList.toggle('current', index === currentIndex);
+    const locked = !canAccessQuestion(index);
+    btn.classList.toggle('locked', locked);
+    btn.disabled = locked;
+    btn.title = locked ? 'Answer the current question first' : '';
+  });
+}
+
+function updateProgress() {
+  const answered = answers.filter(Boolean).length;
+  const pct = Math.round((answered / questions.length) * 100);
+  document.getElementById('answeredCount').textContent = answered + ' answered';
+  document.getElementById('progressPercent').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+  updatePalette();
+}
+
+function showUnanswered() {
+  const index = answers.findIndex(a => !a);
+  if (index === -1) { alert('All questions have been answered.'); return; }
+  currentIndex = index;
+  renderQuestion();
+}
+
+function confirmSubmit() {
+  const unanswered = answers.filter(a => !a).length;
+  if (unanswered > 0) {
+    alert(`You still have ${unanswered} unanswered question(s). Please answer all questions before submitting.`);
+    showUnanswered();
+    return;
+  }
+  if (confirm('Submit quiz now?')) submitQuiz(false);
+}
+
+function submitQuiz(auto=false) {
+  if (submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+  let score = 0;
+  questions.forEach((q, i) => { if (answers[i] === q.answer) score++; });
+  const percent = ((score / questions.length) * 100).toFixed(1);
+  const answerRows = questions.map((q, i) => {
+    const chosen = answers[i] ? `${answers[i]}. ${escapeHtml(q.options[answers[i]])}` : 'Not answered';
+    const correct = `${q.answer}. ${escapeHtml(q.options[q.answer])}`;
+    const status = answers[i] === q.answer ? 'Correct' : 'Incorrect';
+    return `<tr><td>${q.number}</td><td>${chosen}</td><td><strong>${correct}</strong></td><td>${status}</td></tr>`;
+  }).join('');
+  document.getElementById('quizScreen').classList.add('hidden');
+  const result = document.getElementById('resultScreen');
+  result.classList.remove('hidden');
+  result.innerHTML = `
+    <span class="badge">MKTG2001</span>
+    <h1>Quiz Results</h1>
+    <p class="sub">${auto ? 'Time is up. Your quiz was submitted automatically.' : 'Your quiz has been submitted.'}</p>
+    <div class="score">${score} / ${questions.length}</div>
+    <p><strong>Percentage:</strong> ${percent}%</p>
+    <p><strong>Answered:</strong> ${answers.filter(Boolean).length} out of ${questions.length}</p>
+    <div class="controls">
+      <button class="primary" onclick="reviewQuiz()">Review Answers One by One</button>
+      <button class="secondary" onclick="window.print()">Print Results</button>
+      <button class="danger" onclick="location.reload()">Restart Quiz</button>
+    </div>
+    <h2>Answer Key and Student Responses</h2>
+    <div class="answer-table-wrap">
+      <table class="answer-table">
+        <thead><tr><th>Question</th><th>Your Answer</th><th>Correct Answer</th><th>Status</th></tr></thead>
+        <tbody>${answerRows}</tbody>
+      </table>
+    </div>`;
+}
+
+function reviewQuiz() {
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  document.querySelector('.sidebar .controls').innerHTML = '<button class="secondary" onclick="backToResults()">Back to Results</button>';
+  renderReviewQuestion();
+}
+
+function renderReviewQuestion() {
+  renderQuestion(true);
+  const nav = document.querySelector('.nav-buttons');
+  nav.innerHTML = `
+    <button class="secondary" onclick="reviewPrev()" ${currentIndex===0?'disabled':''}>Previous</button>
+    <button class="primary" onclick="reviewNext()" ${currentIndex===questions.length-1?'disabled':''}>Next</button>`;
+}
+
+function reviewPrev() { if (currentIndex > 0) { currentIndex--; renderReviewQuestion(); } }
+function reviewNext() { if (currentIndex < questions.length - 1) { currentIndex++; renderReviewQuestion(); } }
+function backToResults() { document.getElementById('quizScreen').classList.add('hidden'); document.getElementById('resultScreen').classList.remove('hidden'); }
+function escapeHtml(text) {
+  return String(text).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+}
+</script>
+</body>
+</html>
